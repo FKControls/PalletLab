@@ -3,4 +3,4 @@ PalletLab - TODO
 [x] Server client architecture
 [ ] Export recipes
 [ ] Export config
-[ ] User log ins
+[x] User log ins
