@@ -4,3 +4,4 @@ PalletLab - TODO
 [ ] Export recipes
 [ ] Export config
 [x] User log ins
+[ ] change robot code to use offsets from current standard robot code
