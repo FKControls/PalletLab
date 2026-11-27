@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PalletLab login</title><link rel="icon" href="img/fibreking.png">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css"></head>
+<body style="overflow:auto">
+<form class="auth" id="login">
+  <div class="brand"><div class="word">PALLET<b>LAB</b></div><img src="img/fibreking.png" alt="Fibre King" height="22"></div>
+  <label class="field"><span>Email</span><input type="email" id="email" autocomplete="username" required></label>
+  <label class="field"><span>Password</span><input type="password" id="pw" autocomplete="current-password" required></label>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn primary" type="submit">Log in</button>
+  <p class="hint">Ask your PalletLab administrator for an account.</p>
+</form>
+<form class="auth" id="change" hidden>
+  <h2 style="margin:0">Choose a new password</h2>
+  <p class="hint">You're using a temporary password. Choose your own to continue (10 characters or more).</p>
+  <label class="field"><span>Current password</span><input type="password" id="c0" autocomplete="current-password" required></label>
+  <label class="field"><span>New password</span><input type="password" id="c1" autocomplete="new-password" required minlength="10"></label>
+  <label class="field"><span>New password again</span><input type="password" id="c2" autocomplete="new-password" required minlength="10"></label>
+  <p class="err" id="err2" role="alert"></p>
+  <button class="btn primary" type="submit">Save password</button>
+</form>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-PalletLab':'1'},body:JSON.stringify(body),credentials:'same-origin'});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Something went wrong.');return d}
+const next=()=>{const n=new URLSearchParams(location.search).get('next');location.href=n&&n.startsWith('/')&&!n.startsWith('//')?n:'/'};
+function showChange(pw){$('#login').hidden=true;$('#change').hidden=false;if(pw)$('#c0').value=pw;$(pw?'#c1':'#c0').focus()}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
+  try{const u=await post('/api/auth/login',{email:$('#email').value,password:$('#pw').value});if(u.mustChangePassword)showChange($('#pw').value);else next()}
+  catch(x){$('#err').textContent=x.message}};
+$('#change').onsubmit=async e=>{e.preventDefault();$('#err2').textContent='';if($('#c1').value!==$('#c2').value){$('#err2').textContent="The new passwords don't match.";return}
+  try{await post('/api/auth/password',{current:$('#c0').value,new:$('#c1').value});next()}catch(x){$('#err2').textContent=x.message}};
+if(new URLSearchParams(location.search).get('change'))showChange();else $('#email').focus();
+</script>
+</body></html>

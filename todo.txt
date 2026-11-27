@@ -4,3 +4,4 @@ PalletLab - TODO
 [x] Add README with project overview and setup steps
 [x] Add .gitignore
 [ ] Add LICENSE
+[ ] Production server deployment (systemd service, HTTPS / OpenVPN access)

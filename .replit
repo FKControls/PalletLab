@@ -1,0 +1,12 @@
+modules = ["python-3.12", "nodejs-20", "postgresql-16"]
+run = "cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+[nix]
+channel = "stable-24_05"
+
+[[ports]]
+localPort = 8000
+externalPort = 80
+
+[deployment]
+run = ["sh", "-c", "cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]

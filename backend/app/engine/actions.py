@@ -165,6 +165,13 @@ class ActionsMixin:
         if kind in ("box", "pallet"):
             self.toast(f"{item.get('name')} loaded. Use Whole pallet in step 5 to rebuild the layout.")
 
+    def a_set_libref(self, kind: str, id: str = "", name=None):
+        if kind not in LIBF:
+            raise ActionError("Unknown library kind")
+        self.P.setdefault("libRef", {})[kind] = str(id or "")
+        if name and kind != "machine":
+            self.P[kind]["name"] = str(name)[:200]
+
     def a_set_target(self, target: str):
         self.P["target"] = target
 
