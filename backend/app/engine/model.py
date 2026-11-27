@@ -64,7 +64,11 @@ DEFAULT_CELL = {
     "padAuto": True, "padX": 2000, "padY": 580, "inX": -700, "inY": 580, "inZ": 850, "inDir": "x", "appZ": 150, "appXY": 30,
     "vMax": 2500, "vPlace": 400, "tPick": 0.35, "tRel": 0.25, "tPad": 6, "target": 14,
     "prog": "PL_PROG", "frame": 1, "tool": 1, "wobj": "wPallet", "tname": "tGripper",
+    # Rockwell PLC recipe (robot fed one drop at a time by the PLC, e.g. NIRAS Wodonga MainModule).
+    # Offsets are from the pallet centre at deck height, as drawn; rwRef* shifts that point if needed.
+    "rwTag": "", "rwRefX": 0, "rwRefY": 0, "rwRefZ": 0, "rwTurn": 0, "rwStack": True, "rwMax": 200,
 }
+RW_KEYS = ("rwTag", "rwRefX", "rwRefY", "rwRefZ", "rwTurn", "rwStack", "rwMax")
 
 
 def pick(o: dict, ks: list[str]) -> dict:

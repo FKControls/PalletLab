@@ -11,7 +11,7 @@ from functools import cmp_to_key
 
 from .jsnum import (INF, fmt, hypot, js_max, js_min, js_round, jsmod, norm180, or_num, plus, r1,
                     to_int32)
-from .model import migrate_equip, migrate_gripper, uid
+from .model import DEFAULT_CELL, RW_KEYS, migrate_equip, migrate_gripper, uid
 
 D2R = math.pi / 180
 OLDK = ["case", "pallet", "pad", "gripper", "pattern", "stack", "cycle", "sim", "transfer"]
@@ -40,7 +40,7 @@ SDEF = {
     "transfer": {"k": "transfer", "t": "Recipe", "s": "Save and send", "view": "code", "d": "Name the recipe, save it, and make the file for the machine."},
 }
 
-ROBOT_T = ["abb", "kuka", "fanuc", "ur", "siemens", "csv", "json"]
+ROBOT_T = ["abb", "kuka", "fanuc", "ur", "siemens", "rockwell", "csv", "json"]
 MECH_T = ["mechS7", "mechCSV", "mechJSON"]
 RTOL = 0.8
 
@@ -116,6 +116,8 @@ class Engine:
         self.messages: list[str] = []
         migrate_equip(self.P)
         migrate_gripper(self.P["gripper"])
+        for k in RW_KEYS:
+            self.P["cell"].setdefault(k, DEFAULT_CELL[k])
         self.build_steps()
 
     # ------------------------------------------------------------------ helpers

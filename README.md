@@ -8,7 +8,7 @@ stored in PostgreSQL.
 
 | Part | Where | What it does |
 |---|---|---|
-| Engine | `backend/app/engine/` | All the calculations in Python: layer layouts, pick grouping and order, stacking, gravity check, cycle time, robot and machine timelines, checks, and every robot / PLC file (ABB, KUKA, FANUC, UR, Siemens, CSV, JSON, mechanical S7 / CSV / JSON). |
+| Engine | `backend/app/engine/` | All the calculations in Python: layer layouts, pick grouping and order, stacking, gravity check, cycle time, robot and machine timelines, checks, and every robot / PLC file (ABB, KUKA, FANUC, UR, Siemens, Rockwell, CSV, JSON, mechanical S7 / CSV / JSON). |
 | API | `backend/app/` (FastAPI) | Logins and roles, projects with every saved version kept, shared library, stored machine files, and the engine endpoints. |
 | Browser | `frontend/` (plain HTML/JS, no build step) | Draws the 2D editor, 3D view and simulations and sends each edit to the server. It does no calculations of its own. |
 | Database | PostgreSQL via `DATABASE_URL` | Tables are created and upgraded by the app itself (Alembic migrations in `backend/migrations`). Don't create tables by hand. |
@@ -64,3 +64,16 @@ The parity tests need Node.js and are skipped without it.
 - **admin**: everything, plus managing users
 - **engineer**: edit and save projects, the library and machine files
 - **viewer**: look only
+
+## Rockwell recipe (PLC feeds the robot one drop at a time)
+
+For robot programs like the NIRAS Wodonga ABB `MainModule`, where the PLC sends each drop's place station,
+orientation and X/Y/Z / approach offsets. Choose **Rockwell** in the Recipe step and press **Save file** to get an
+`.L5X` file. In Studio 5000, right-click a ladder routine, choose **Import Rungs** and pick the file. It adds the data
+types `PL_Recipe`, `PL_Layer` and `PL_Drop` and one recipe tag (default `PL_Recipe_<no>`) holding every drop in robot order.
+
+- X and Y are measured from the pallet centre, as drawn in PalletLab. Z is the top of the placed case above the
+  pallet deck, so it includes the stack height.
+- Place turns are rounded to 0, 90, 180 or 270.
+- **Rockwell recipe settings** in the Recipe step set the tag name, a shift of the centre point, a turn offset,
+  whether Z includes the stack, and the array size the PLC holds (default 200 drops).

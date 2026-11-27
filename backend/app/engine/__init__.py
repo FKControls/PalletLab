@@ -3,9 +3,10 @@ from .actions import ActionsMixin
 from .codegen import CodegenMixin
 from .core import Engine as _Core
 from .mech import MechMixin
+from .rockwell import RockwellMixin
 
 
-class Engine(ActionsMixin, CodegenMixin, MechMixin, _Core):
+class Engine(ActionsMixin, RockwellMixin, CodegenMixin, MechMixin, _Core):
     pass
 
 

@@ -15,14 +15,14 @@ from .model import LIBF, default_project, migrate_gripper, pick, uid
 EDITABLE_ROOTS = {"box", "pallet", "pad", "gripper", "cell", "mech", "recipe", "name"}
 TEXT_FIELDS = {"box.name", "box.label", "pallet.name", "pad.name", "pad.rule", "gripper.name", "gripper.type", "gripper.preset.kind",
                "cell.side", "cell.robot", "cell.inDir", "cell.prog", "cell.wobj", "cell.tname", "mech.cmp.handling",
-               "recipe.code", "recipe.customer", "recipe.line", "recipe.notes", "name"}
-BOOL_FIELDS = {"box.rot", "pad.top", "gripper.auto", "cell.baseAuto", "cell.padAuto"}
+               "recipe.code", "recipe.customer", "recipe.line", "recipe.notes", "name", "cell.rwTag"}
+BOOL_FIELDS = {"box.rot", "pad.top", "gripper.auto", "cell.baseAuto", "cell.padAuto", "cell.rwStack"}
 MIN_VALUES = {"box.L": 1, "box.W": 1, "box.H": 1, "box.kg": 0, "box.maxLoad": 0, "pallet.L": 1, "pallet.W": 1, "pallet.H": 0, "pallet.maxH": 1,
               "pallet.maxKg": 1, "pallet.kg": 0, "pad.t": 0, "pad.n": 1, "pad.kg": 0, "gripper.kg": 0, "gripper.hgt": 50, "gripper.L": 50,
               "gripper.W": 50, "gripper.margin": 0, "gripper.cupD": 10, "gripper.cupPitch": 10, "gripper.cupMargin": 0, "gripper.cupKg": 0,
               "gripper.preset.n": 1, "gripper.preset.rows": 1, "gripper.preset.cols": 1, "cell.payload": 1, "cell.reach": 1000,
               "cell.vMax": 50, "cell.vPlace": 10, "cell.appZ": 0, "cell.appXY": 0, "cell.tPick": 0, "cell.tRel": 0, "cell.tPad": 0,
-              "cell.target": 0, "cell.frame": 0, "cell.tool": 0, "recipe.no": 1}
+              "cell.target": 0, "cell.frame": 0, "cell.tool": 0, "recipe.no": 1, "cell.rwMax": 1}
 
 
 class ActionError(ValueError):

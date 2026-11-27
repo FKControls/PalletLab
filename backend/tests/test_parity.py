@@ -102,6 +102,7 @@ def _shape(P):
     pidx = {p["id"]: i for i, p in enumerate(pats)}
     out = {k: v for k, v in P.items() if k not in ("patterns", "layers")}
     # migrate_gripper (run on every load, as the original does after undo/open) adds nx/ny = 0 to zones.
+    out["cell"] = {k: v for k, v in P["cell"].items() if not k.startswith("rw")}  # Rockwell settings are new
     out["gripper"] = {**P["gripper"], "zones": [{k: v for k, v in z.items() if not (k in ("nx", "ny") and not v)} for z in P["gripper"]["zones"]]}
     out["layers"] = [{"pat": pidx.get(l["pat"]), "pad": bool(l.get("pad"))} for l in P["layers"]]
     out["patterns"] = []

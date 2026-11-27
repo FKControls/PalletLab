@@ -195,6 +195,8 @@ def generate_file(pid: int, body: FileIn, user: User = Depends(editor), db: Sess
     e.compute_candidates()
     blocking = sum(1 for i in e.analyse()["list"] if i["sev"] == "bad")
     code = e.cur_code(body.target)
+    if code["error"]:
+        raise HTTPException(400, code["error"])
     text = code["text"]
     f = GeneratedFile(project_id=pid, project_version_id=pv.id, project_version=ver, target=body.target, filename=code["file"], content=text,
                       sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(), size=len(text.encode("utf-8")), blocking_issues=blocking, created_by_id=user.id)

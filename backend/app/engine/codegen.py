@@ -105,6 +105,8 @@ GEN_META = {
            "how": ["Copy the .script to the teach pendant over USB or SFTP into /programs.", "Add it to your program with a Script node (File), before the palletising loop.", "Teach a pallet feature or pose on the pallet corner and pass it as pallet.", "Use pl_pose(i, pallet, pl_app_z) for the approach and pl_pose(i, pallet, 0) to place."]},
     "siemens": {"name": "Siemens", "sub": "S7-1500 · SCL data block for TIA Portal", "ext": "scl",
                 "how": ["In TIA Portal open External source files, add the .scl file, then right-click and choose Generate blocks from source.", "This makes the PLC data type and a data block holding every drop.", "Pass the drop data to the robot through the SIMATIC Robot Library or your PROFINET handshake.", "Positions are in mm in the pallet frame. Convert to the robot base frame in the PLC or the robot."]},
+    "rockwell": {"name": "Rockwell", "sub": "Studio 5000 · PLC recipe, robot fed per drop", "ext": "L5X",
+                 "how": ["In Studio 5000, right-click a ladder routine, choose Import Rungs, and pick this file.", "It adds the data types PL_Recipe, PL_Layer and PL_Drop and one recipe tag holding every drop, in robot order.", "Offsets are measured from the pallet centre as drawn in PalletLab, X and Y along the pallet edges, Z up from the deck.", "For each drop, copy PlaceOrient, PlaceX/Y/Z and ApproachX/Y/Z to the robot (giPlaceOrientation, aiXplacePos and so on). The rung only brings the tag in and can be deleted."]},
     "csv": {"name": "CSV", "sub": "Any controller · one row per drop", "ext": "csv",
             "how": ["Use with any robot or PLC that can read a table, for example Yaskawa, Stäubli, Kawasaki or a FANUC KAREL loader.", "Coordinates are in the pallet frame with the TCP at the top of the placed case."]},
     "json": {"name": "JSON", "sub": "Full project for MES or custom software", "ext": "json",
@@ -386,8 +388,12 @@ class CodegenMixin:
         if tgt not in GEN_META:
             tgt = "abb"
         meta = GEN_META[tgt]
-        text = getattr(self, "gen_" + tgt)()
+        error = None
+        try:
+            text = getattr(self, "gen_" + tgt)()
+        except ValueError as ex:
+            error, text = str(ex), f"File not made: {ex}\n"
         if meta["ext"] != "json":
             text = ascii_only(text)
-        return {"target": tgt, "name": meta["name"], "sub": meta["sub"], "ext": meta["ext"], "how": meta["how"],
+        return {"target": tgt, "error": error, "name": meta["name"], "sub": meta["sub"], "ext": meta["ext"], "how": meta["how"],
                 "text": text, "file": safe_name(self.P["cell"]["prog"], 28) + "." + meta["ext"]}
