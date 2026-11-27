@@ -1,7 +1,6 @@
 PalletLab - TODO
 
-[x] Push initial code to main
-[x] Add README with project overview and setup steps
-[x] Add .gitignore
-[ ] Add LICENSE
-[ ] Production server deployment (systemd service, HTTPS / OpenVPN access)
+[x] Server client architecture
+[ ] Export recipes
+[ ] Export config
+[ ] User log ins
