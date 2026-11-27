@@ -1,6 +1,6 @@
 PalletLab - TODO
 
-[ ] Push initial code to main
-[ ] Add README with project overview and setup steps
-[ ] Add .gitignore
+[x] Push initial code to main
+[x] Add README with project overview and setup steps
+[x] Add .gitignore
 [ ] Add LICENSE
