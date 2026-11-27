@@ -5,6 +5,8 @@ ADMIN = ("admin@example.com", "first-admin-pass")
 
 
 def login(c, email, pw):
+    from app.security import throttle
+    throttle.fails.clear()  # tests log in many times from one address
     return c.post("/api/auth/login", json={"email": email, "password": pw})
 
 
@@ -15,21 +17,34 @@ def test_needs_login_and_header(client):
     assert r.status_code == 403
 
 
-def test_admin_first_login_must_change_password(client):
+def test_admin_password_comes_only_from_secret(client):
+    from app.db import SessionLocal
+    from app.main import ensure_admin
+    from app.models import User
+    from app.security import hash_password
     client.cookies.clear()
     assert login(client, "admin@example.com", "wrong").status_code == 401
     r = login(client, *ADMIN)
-    assert r.status_code == 200 and r.json()["mustChangePassword"] and r.json()["role"] == "admin"
-    assert client.get("/api/projects").status_code == 403
-    assert client.post("/api/auth/password", json={"current": ADMIN[1], "new": "short"}).status_code == 400
-    r = client.post("/api/auth/password", json={"current": ADMIN[1], "new": "a-much-better-pass"})
-    assert r.status_code == 200 and not r.json()["mustChangePassword"]
+    assert r.status_code == 200 and not r.json()["mustChangePassword"] and r.json()["mainAdmin"]
     assert client.get("/api/projects").status_code == 200
+    # it can't be changed through the app
+    assert client.post("/api/auth/password", json={"current": ADMIN[1], "new": "something-else-1"}).status_code == 400
+    assert client.post(f"/api/users/{r.json()['id']}/password", json={"password": "something-else-1"}).status_code == 400
+    # tampering with the stored password changes nothing; a restart puts the secret back
+    with SessionLocal() as db:
+        u = db.query(User).filter_by(email="admin@example.com").one()
+        u.password_hash, u.must_change_password, u.active, u.role = hash_password("tampered-pass-1"), True, False, "viewer"
+        db.commit()
+    client.cookies.clear()
+    assert login(client, "admin@example.com", "tampered-pass-1").status_code == 401
+    ensure_admin()
+    r = login(client, *ADMIN)
+    assert r.status_code == 200 and r.json()["role"] == "admin" and not r.json()["mustChangePassword"]
 
 
 def test_user_admin_and_roles(client):
     client.cookies.clear()
-    login(client, "admin@example.com", "a-much-better-pass")
+    login(client, *ADMIN)
     r = client.post("/api/users", json={"email": "Eng@Example.com", "name": "Eng", "role": "engineer", "password": "temp-pass-123"})
     assert r.status_code == 201, r.text
     assert client.post("/api/users", json={"email": "eng@example.com", "role": "engineer", "password": "temp-pass-123"}).status_code == 409
@@ -45,7 +60,7 @@ def test_user_admin_and_roles(client):
     assert client.post("/api/projects", json={"project": new["project"]}).status_code == 403
     # disabling logs the user out
     client.cookies.clear()
-    login(client, "admin@example.com", "a-much-better-pass")
+    login(client, *ADMIN)
     assert client.patch(f"/api/users/{v['id']}", json={"active": False}).status_code == 200
     client.cookies.clear()
     assert login(client, "viewer@example.com", "viewer-pass-123").status_code == 401

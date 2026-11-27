@@ -76,9 +76,9 @@ function openConflict(msg){modal('Someone else saved first',`<p>${esc(msg)}</p><
   $('#clatest').onclick=()=>{DOC.saved=snap();openProject(DOC.id)}}
 
 function openAccount(){modal('Your account',`<p><b>${esc(ME.name||ME.email)}</b><br><span class="hint">${esc(ME.email)} · ${esc(ME.role)}</span></p>
-  <h3>Change password</h3><label class="field"><span>Current password</span><input type="password" id="pw0" autocomplete="current-password"></label><label class="field"><span>New password (10 characters or more)</span><input type="password" id="pw1" autocomplete="new-password"></label>
-  <div class="mrow"><button class="btn primary" id="pwgo">Change password</button>${ME.role==='admin'?'<a class="btn" href="/admin.html">Manage users</a>':''}<button class="btn" id="logout">Log out</button></div>`);
-  $('#pwgo').onclick=async()=>{try{ME=await api('POST','/api/auth/password',{current:$('#pw0').value,new:$('#pw1').value});toast('Password changed');closeModal()}catch(e){toast(e.message)}};
+  ${ME.mainAdmin?'<p class="hint">This account\'s password is set by the ADMIN_PASSWORD secret. To change it, change the secret and restart the server.</p>':'<h3>Change password</h3><label class="field"><span>Current password</span><input type="password" id="pw0" autocomplete="current-password"></label><label class="field"><span>New password (10 characters or more)</span><input type="password" id="pw1" autocomplete="new-password"></label>'}
+  <div class="mrow">${ME.mainAdmin?'':'<button class="btn primary" id="pwgo">Change password</button>'}${ME.role==='admin'?'<a class="btn" href="/admin.html">Manage users</a>':''}<button class="btn" id="logout">Log out</button></div>`);
+  if($('#pwgo'))$('#pwgo').onclick=async()=>{try{ME=await api('POST','/api/auth/password',{current:$('#pw0').value,new:$('#pw1').value});toast('Password changed');closeModal()}catch(e){toast(e.message)}};
   $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});try{localStorage.removeItem(DRAFT_KEY)}catch(e){}location.href='/login.html'}}
 
 /* ---------------- library ---------------- */

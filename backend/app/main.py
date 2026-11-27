@@ -16,7 +16,7 @@ from .migrate import upgrade
 from .models import User
 from .routers import auth, engine, library, projects, users
 from .routers.library import seed_library
-from .security import hash_password
+from .security import check_password, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("palletlab")
@@ -61,21 +61,24 @@ def health():
 
 
 def ensure_admin():
+    """The main admin account always uses ADMIN_PASSWORD. Its password changes only when the secret changes."""
     with SessionLocal() as db:
         email = settings.admin_email
-        u = db.scalar(select(User).where(func.lower(User.email) == email))
-        if u:
-            if u.role != "admin" or not u.active:
-                u.role, u.active = "admin", True
-                db.commit()
-            return
         pw = settings.admin_password
+        u = db.scalar(select(User).where(func.lower(User.email) == email))
         if not pw:
-            pw = secrets.token_urlsafe(12)
-            log.warning("ADMIN_PASSWORD is not set. Created %s with a one-time password: %s  (you'll be asked to change it)", email, pw)
-        db.add(User(email=email, name="Administrator", role="admin", password_hash=hash_password(pw), must_change_password=True))
+            log.error("ADMIN_PASSWORD is not set. The admin account %s can't log in until it is.", email)
+            pw = None
+        if not u:
+            u = User(email=email, name="Administrator", role="admin", password_hash=hash_password(pw or secrets.token_urlsafe(32)))
+            db.add(u)
+            log.info("Created the admin account %s", email)
+        elif pw and not check_password(pw, u.password_hash):
+            u.password_hash = hash_password(pw)
+            u.session_version += 1  # the secret changed: log the admin out everywhere
+            log.info("Admin password updated from ADMIN_PASSWORD")
+        u.role, u.active, u.must_change_password = "admin", True, False
         db.commit()
-        log.info("Created the admin account %s", email)
 
 
 

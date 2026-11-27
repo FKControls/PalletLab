@@ -105,3 +105,8 @@ class LoginThrottle:
 
 
 throttle = LoginThrottle()
+
+
+def is_main_admin(u: User) -> bool:
+    """The admin account whose password comes from the ADMIN_PASSWORD secret."""
+    return u.email.lower() == settings.admin_email

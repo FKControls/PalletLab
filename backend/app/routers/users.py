@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..models import User
-from ..security import ROLES, admin, hash_password, password_problem
+from ..security import ROLES, admin, hash_password, is_main_admin, password_problem
 from .auth import user_out
 
 router = APIRouter(prefix="/api/users", tags=["users"])
@@ -94,6 +94,8 @@ def reset_password(uid: int, body: ResetIn, _: User = Depends(admin), db: Sessio
     u = db.get(User, uid)
     if not u:
         raise HTTPException(404, "No such user.")
+    if is_main_admin(u):
+        raise HTTPException(400, "The main admin password is set by the ADMIN_PASSWORD secret, not here.")
     prob = password_problem(body.password)
     if prob:
         raise HTTPException(400, prob)

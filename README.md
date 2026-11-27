@@ -25,7 +25,7 @@ Python engine gives the same answers and the same machine files.
 |---|---|---|
 | `DATABASE_URL` | yes | PostgreSQL connection. Replit sets it when you add a database. Without it the app falls back to a local SQLite file (dev only). |
 | `SESSION_SECRET` | yes | Long random string that signs login cookies. |
-| `ADMIN_PASSWORD` | first start | First password for the admin account. It must be changed at first login. |
+| `ADMIN_PASSWORD` | yes | The admin account's password. It can't be changed in the app. To change it, change the secret and restart, which also logs the admin out everywhere. |
 | `ADMIN_EMAIL` | no | Admin account, default `controls@fibreking.com`. |
 | `COOKIE_SECURE` | no | `1` sends the login cookie over HTTPS only. Default is on under Replit and off elsewhere. Set it to `1` in production if the server uses HTTPS. |
 | `SESSION_HOURS` | no | How long a login lasts, default 12. |
@@ -34,7 +34,7 @@ Python engine gives the same answers and the same machine files.
 
 1. Import this repository, add a PostgreSQL database and the secrets above.
 2. Press **Run**. The app starts on port 8000 and creates its tables.
-3. Log in as the admin, choose a new password, then add users under your name (top right) → **Manage users**.
+3. Log in as the admin with the `ADMIN_PASSWORD` value, then add users under your name (top right) → **Manage users**.
 
 To get the latest changes, use **Pull** in Replit's Git pane, then restart.
 
