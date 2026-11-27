@@ -1,0 +1,3 @@
+- [Database bootstrap ownership](palletlab-database-bootstrap.md) — PalletLab's app/engine owns table creation; leave the initial PostgreSQL database empty.
+- [Admin password policy](palletlab-admin-password.md) — The main admin uses `ADMIN_PASSWORD` as a persistent failsafe credential.
+- [Preview authentication cookies](palletlab-preview-auth.md) — Use Secure SameSite=None cookies so auth survives Replit's embedded preview.
